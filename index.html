@@ -7,9 +7,10 @@
   <style>
     :root {
       --bg: #07090f;
-      --card: rgba(16, 22, 36, 0.85);
+      --card: rgba(16, 22, 36, 0.9);
       --accent: #f59e0b;
       --accent-2: #38bdf8;
+      --ok: #34d399;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
@@ -18,12 +19,12 @@
 
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at top, #131b2e 0%, var(--bg) 70%);
+      background: radial-gradient(circle at top, #131b2e 0%, var(--bg) 72%);
       color: var(--text);
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 20px 16px 40px;
+      padding: 20px 16px 44px;
     }
 
     .header {
@@ -32,7 +33,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .title {
@@ -45,19 +46,18 @@
     .status {
       font-size: 0.8rem;
       color: var(--accent-2);
-      background: rgba(56, 189, 248, 0.12);
+      background: rgba(56, 189, 248, 0.14);
       padding: 4px 10px;
       border-radius: 999px;
     }
 
-    /* गोल जार्विस कोर */
     .orb-wrap {
       position: relative;
-      width: 220px;
-      height: 220px;
+      width: 215px;
+      height: 215px;
       display: grid;
       place-items: center;
-      margin: 12px 0 18px;
+      margin: 10px 0 16px;
     }
 
     .ring {
@@ -78,8 +78,8 @@
     }
 
     .orb {
-      width: 165px;
-      height: 165px;
+      width: 162px;
+      height: 162px;
       border-radius: 50%;
       background:
         radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), rgba(245, 158, 11, 0.75) 28%, rgba(56, 189, 248, 0.25) 62%, rgba(10, 15, 28, 0.95) 100%);
@@ -94,9 +94,9 @@
 
     .orb-label {
       font-size: 0.85rem;
-      font-weight: 600;
+      font-weight: 700;
       color: #090d16;
-      text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+      text-shadow: 0 1px 0 rgba(255,255,255,0.45);
     }
 
     .active-pulse .orb {
@@ -123,7 +123,7 @@
       border: 1px solid rgba(148, 163, 184, 0.18);
       border-radius: 16px;
       padding: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       min-height: 76px;
     }
 
@@ -136,16 +136,33 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 10px;
+    }
+
+    .quick-grid {
+      width: 100%;
+      max-width: 480px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
     button {
       border: none;
       border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.9rem;
+      padding: 11px 10px;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .quick-btn {
+      padding: 9px 6px;
+      font-size: 0.78rem;
+      background: rgba(20, 29, 46, 0.95);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.22);
     }
 
     .btn-primary {
@@ -157,6 +174,12 @@
       background: rgba(30, 41, 59, 0.9);
       color: var(--text);
       border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .btn-wake-on {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.5);
     }
 
     .panel {
@@ -200,26 +223,32 @@
     <div class="ring"></div>
     <div class="ring-inner"></div>
     <div class="orb" id="orbBtn" title="बोलने या शुरू करने के लिए टैप करें">
-      <div class="orb-label" id="orbText">Hi Sir<br/>Tap to Speak</div>
+      <div class="orb-label" id="orbText">Haan Boss<br/>Tap to Speak</div>
     </div>
   </div>
 
   <div class="reply-box">
-    <p id="replyText">Hi Sir! Okay Boss, main taiyar hoon. Bolिये kya karna hai?</p>
-    <div class="sub-text" id="heardText">Aapki awaaz ka intezar...</div>
+    <p id="replyText">Haan Boss! Main taiyar hoon. "Jarvis" bolein ya command dein.</p>
+    <div class="sub-text" id="heardText">Wake Mode band hai — "Jarvis" sunne ke liye Wake Mode ON karein.</div>
   </div>
 
   <div class="controls">
     <button class="btn-primary" id="listenBtn">🎤 Bolkar Command Dein</button>
-    <button class="btn-secondary" id="greetBtn">👋 Hi Sir / Okay Boss</button>
+    <button class="btn-secondary" id="wakeBtn">👂 Jarvis Wake: OFF</button>
+  </div>
+
+  <div class="quick-grid">
+    <button class="quick-btn" data-cmd="time">🕒 Time</button>
+    <button class="quick-btn" data-cmd="open youtube">▶ YouTube</button>
+    <button class="quick-btn" data-cmd="open instagram">📷 Insta</button>
+    <button class="quick-btn" data-cmd="open whatsapp">💬 WhatsApp</button>
   </div>
 
   <div class="row-flex" style="width:100%;max-width:480px;margin-bottom:10px;">
-    <input type="text" id="cmdInput" placeholder="Ya yahan likhkar bhejein (jaise: open youtube)..." />
+    <input type="text" id="cmdInput" placeholder="Ya yahan likhkar bhejein (jaise: time, open youtube)..." />
     <button class="btn-secondary" id="sendCmdBtn">Bhejein</button>
   </div>
 
-  <!-- जार्विस का ब्रेन (जिसे आप बाद में कभी भी बदल या जोड़ सकते हैं) -->
   <div class="panel">
     <h3>🧠 Jarvis Brain (Yahan apni baatein / rules add ya update karein)</h3>
     <textarea id="brainBox" rows="4"></textarea>
@@ -227,9 +256,9 @@
   </div>
 
   <script>
-    const DEFAULT_BRAIN = `Boss ka naam: Boss / Sir.
-Style: Hamesha "Hi Sir" ya "Okay Boss" ke saath polite aur fast jawab dein.
-Quick commands: YouTube kholna, Instagram kholna, ya Brain mein jo likha hai uske hisaab se jawab dena.`;
+    const DEFAULT_BRAIN = `Boss ka naam: Boss.
+Style: Jab "Jarvis" bola jaye to turant "Haan Boss" bolein aur baki jawab polite aur fast dein.
+Quick commands: Time batana, YouTube, Instagram, WhatsApp kholna, ya Brain mein jo likha hai uske hisaab se jawab dena.`;
 
     const brainBox = document.getElementById("brainBox");
     const replyText = document.getElementById("replyText");
@@ -237,12 +266,17 @@ Quick commands: YouTube kholna, Instagram kholna, ya Brain mein jo likha hai usk
     const statusBadge = document.getElementById("statusBadge");
     const orbWrap = document.getElementById("orbWrap");
     const orbText = document.getElementById("orbText");
+    const wakeBtn = document.getElementById("wakeBtn");
 
     brainBox.value = localStorage.getItem("jarvis_brain") || DEFAULT_BRAIN;
 
+    let wakeMode = false;
+    let isSpeaking = false;
+    let isRecognizing = false;
+
     document.getElementById("saveBrainBtn").addEventListener("click", () => {
       localStorage.setItem("jarvis_brain", brainBox.value);
-      respond("Okay Boss! Brain update ho gaya hai.");
+      respond("Haan Boss! Brain update ho gaya hai.");
     });
 
     function setAnimating(isOn, label = "") {
@@ -251,30 +285,48 @@ Quick commands: YouTube kholna, Instagram kholna, ya Brain mein jo likha hai usk
         if (label) orbText.innerHTML = label;
       } else {
         orbWrap.classList.remove("active-pulse");
-        orbText.innerHTML = "Hi Sir<br/>Tap to Speak";
+        orbText.innerHTML = wakeMode ? "Jarvis On<br/>Say Jarvis" : "Haan Boss<br/>Tap to Speak";
       }
     }
 
-    function speak(text) {
-      if (!("speechSynthesis" in window)) return;
+    function speak(text, afterSpeakCallback = null) {
+      if (!("speechSynthesis" in window)) {
+        if (afterSpeakCallback) afterSpeakCallback();
+        return;
+      }
       window.speechSynthesis.cancel();
+      isSpeaking = true;
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = "hi-IN";
-      utter.rate = 1.02;
+      utter.rate = 1.03;
       utter.onstart = () => {
         statusBadge.textContent = "Speaking";
-        setAnimating(true, "Okay Boss<br/>Speaking...");
+        setAnimating(true, text.includes("Haan Boss") ? "Haan Boss" : "Speaking...");
       };
       utter.onend = () => {
-        statusBadge.textContent = "Ready";
+        isSpeaking = false;
+        statusBadge.textContent = wakeMode ? "Wake Active" : "Ready";
         setAnimating(false);
+        if (afterSpeakCallback) afterSpeakCallback();
+        else if (wakeMode) scheduleWakeRestart();
+      };
+      utter.onerror = () => {
+        isSpeaking = false;
+        statusBadge.textContent = wakeMode ? "Wake Active" : "Ready";
+        setAnimating(false);
+        if (wakeMode) scheduleWakeRestart();
       };
       window.speechSynthesis.speak(utter);
     }
 
-    function respond(msg) {
+    function respond(msg, afterSpeakCallback = null) {
       replyText.textContent = msg;
-      speak(msg);
+      speak(msg, afterSpeakCallback);
+    }
+
+    function getCurrentTimeString() {
+      const now = new Date();
+      return now.toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit" });
     }
 
     function runCommand(rawInput) {
@@ -283,39 +335,74 @@ Quick commands: YouTube kholna, Instagram kholna, ya Brain mein jo likha hai usk
       heardText.textContent = "Aapne kaha: \"" + text + "\"";
       const lower = text.toLowerCase();
 
-      if (lower.includes("hi") || lower.includes("hello") || lower.includes("namaste") || lower.includes("kaise ho")) {
-        respond("Hi Sir! Main bilkul mast hoon. Okay Boss, bataiye aaj kya kaam karna hai?");
+      if (lower === "jarvis" || lower === "hey jarvis" || lower === "hello jarvis" || lower === "जार्विस") {
+        respond("Haan Boss! Bataiye kya kaam karna hai?", () => {
+          if (wakeMode) startListening(false);
+        });
         return;
       }
 
-      if (lower.includes("youtube")) {
-        respond("Okay Boss, YouTube open kar raha hoon.");
-        setTimeout(() => { window.open("https://www.youtube.com", "_blank"); }, 600);
+      const cleaned = text.replace(/\b(hey|hello|jarvis|जार्विस)\b/gi, "").trim();
+      const targetLower = (cleaned || text).toLowerCase();
+
+      if (targetLower.includes("time") || targetLower.includes("samay") || targetLower.includes("baj") || targetLower.includes("waqt")) {
+        respond("Haan Boss, abhi " + getCurrentTimeString() + " baj rahe hain.");
         return;
       }
 
-      if (lower.includes("instagram") || lower.includes("insta")) {
-        respond("Okay Boss, Instagram open kar raha hoon.");
-        setTimeout(() => { window.open("https://www.instagram.com", "_blank"); }, 600);
+      if (targetLower.includes("hi") || targetLower.includes("hello") || targetLower.includes("namaste") || targetLower.includes("kaise ho")) {
+        respond("Haan Boss! Main bilkul mast hoon. Bataiye aaj kya kaam karna hai?");
         return;
       }
 
-      // Brain में लिखी किसी चीज़ से मैच करना
+      if (targetLower.includes("youtube")) {
+        respond("Haan Boss, YouTube open kar raha hoon.");
+        setTimeout(() => { window.open("https://www.youtube.com", "_blank"); }, 650);
+        return;
+      }
+
+      if (targetLower.includes("instagram") || targetLower.includes("insta")) {
+        respond("Haan Boss, Instagram open kar raha hoon.");
+        setTimeout(() => { window.open("https://www.instagram.com", "_blank"); }, 650);
+        return;
+      }
+
+      if (targetLower.includes("whatsapp")) {
+        respond("Haan Boss, WhatsApp open kar raha hoon.");
+        setTimeout(() => { window.open("https://wa.me/", "_blank"); }, 650);
+        return;
+      }
+
+      if (targetLower.includes("google")) {
+        respond("Haan Boss, Google open kar raha hoon.");
+        setTimeout(() => { window.open("https://www.google.com", "_blank"); }, 650);
+        return;
+      }
+
+      if (targetLower.includes("message") || targetLower.includes("msg") || targetLower.includes("bhej")) {
+        const draft = "Yes main aa chuka hoon online";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(draft).catch(() => {});
+        }
+        respond("Haan Boss, message taiyar aur copy kar diya hai: \"" + draft + "\". Chat kholkar paste kar sakte hain.");
+        return;
+      }
+
       const brainLines = brainBox.value.split("\n").map(l => l.trim()).filter(Boolean);
       const matched = brainLines.find(line => {
-        const key = line.split(":")[0].toLowerCase().trim();
-        return key && lower.includes(key);
+        const words = line.toLowerCase().split(/[:,\s]+/).filter(w => w.length > 2);
+        return words.some(w => targetLower.includes(w));
       });
 
       if (matched) {
-        respond("Okay Boss, mere brain ke hisaab se: " + matched);
+        respond("Haan Boss, mere brain ke hisaab se: " + matched);
       } else {
-        respond("Okay Boss, maine aapki baat sun li hai: \"" + text + "\". Aap chahein to isse Brain mein add kar sakte hain.");
+        respond("Haan Boss, maine sun liya: \"" + (cleaned || text) + "\". Aap chahein to isse Brain mein add kar sakte hain.");
       }
     }
 
-    document.getElementById("greetBtn").addEventListener("click", () => {
-      respond("Hi Sir! Okay Boss, main yahan hoon.");
+    document.querySelectorAll(".quick-btn").forEach(btn => {
+      btn.addEventListener("click", () => runCommand(btn.getAttribute("data-cmd")));
     });
 
     document.getElementById("sendCmdBtn").addEventListener("click", () => {
@@ -325,40 +412,102 @@ Quick commands: YouTube kholna, Instagram kholna, ya Brain mein jo likha hai usk
     });
 
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    function startListening() {
-      if (!SpeechRec) {
-        respond("Hi Sir, is browser mein voice mic support nahi hai, par aap likhkar ya button se chala sakte hain.");
-        return;
-      }
-      const rec = new SpeechRec();
-      rec.lang = "hi-IN";
-      rec.interimResults = false;
+    let recInstance = null;
+    let wakeTimer = null;
 
-      rec.onstart = () => {
-        statusBadge.textContent = "Listening";
-        setAnimating(true, "Hi Sir<br/>Listening...");
-      };
-      rec.onresult = (e) => {
-        const spoken = e.results[0][0].transcript;
-        runCommand(spoken);
-      };
-      rec.onerror = () => {
-        statusBadge.textContent = "Ready";
-        setAnimating(false);
-        respond("Okay Boss, mic mein thodi dikkat aayi, dobara try karein ya type karein.");
-      };
-      rec.onend = () => {
-        if (statusBadge.textContent === "Listening") {
-          statusBadge.textContent = "Ready";
-          setAnimating(false);
+    function scheduleWakeRestart() {
+      clearTimeout(wakeTimer);
+      if (!wakeMode || isSpeaking || isRecognizing) return;
+      wakeTimer = setTimeout(() => {
+        if (wakeMode && !isSpeaking && !isRecognizing) {
+          startListening(true);
         }
-      };
-      rec.start();
+      }, 450);
     }
 
-    document.getElementById("listenBtn").addEventListener("click", startListening);
-    document.getElementById("orbBtn").addEventListener("click", startListening);
+    function startListening(isWakeLoop = false) {
+      if (!SpeechRec) {
+        respond("Haan Boss, is browser mein voice mic support nahi hai, par aap button ya type se chala sakte hain.");
+        return;
+      }
+      if (isSpeaking) return;
+
+      try {
+        if (recInstance && isRecognizing) {
+          recInstance.stop();
+        }
+      } catch (_) {}
+
+      const rec = new SpeechRec();
+      recInstance = rec;
+      rec.lang = "hi-IN";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      rec.onstart = () => {
+        isRecognizing = true;
+        statusBadge.textContent = isWakeLoop ? "Listening 'Jarvis'" : "Listening";
+        setAnimating(true, isWakeLoop ? "Say Jarvis" : "Haan Boss<br/>Listening...");
+      };
+
+      rec.onresult = (e) => {
+        const spoken = e.results[0][0].transcript;
+        heardText.textContent = "Aapne kaha: \"" + spoken + "\"";
+        const lower = spoken.toLowerCase();
+
+        if (isWakeLoop) {
+          if (lower.includes("jarvis") || lower.includes("जार्विस")) {
+            runCommand(spoken);
+          }
+        } else {
+          runCommand(spoken);
+        }
+      };
+
+      rec.onerror = () => {
+        isRecognizing = false;
+        statusBadge.textContent = wakeMode ? "Wake Active" : "Ready";
+        setAnimating(false);
+        if (wakeMode) scheduleWakeRestart();
+      };
+
+      rec.onend = () => {
+        isRecognizing = false;
+        if (!isSpeaking) {
+          statusBadge.textContent = wakeMode ? "Wake Active" : "Ready";
+          setAnimating(false);
+          if (wakeMode) scheduleWakeRestart();
+        }
+      };
+
+      try {
+        rec.start();
+      } catch (_) {
+        isRecognizing = false;
+        if (wakeMode) scheduleWakeRestart();
+      }
+    }
+
+    wakeBtn.addEventListener("click", () => {
+      wakeMode = !wakeMode;
+      clearTimeout(wakeTimer);
+      if (wakeMode) {
+        wakeBtn.textContent = "👂 Jarvis Wake: ON";
+        wakeBtn.classList.add("btn-wake-on");
+        heardText.textContent = "Wake Mode ON — 'Jarvis' bolकर dekhein (browser open rakhein).";
+        respond("Haan Boss, Jarvis wake mode on ho gaya hai.");
+      } else {
+        wakeBtn.textContent = "👂 Jarvis Wake: OFF";
+        wakeBtn.classList.remove("btn-wake-on");
+        try { if (recInstance && isRecognizing) recInstance.stop(); } catch (_) {}
+        statusBadge.textContent = "Ready";
+        heardText.textContent = "Wake Mode band kar diya gaya hai.";
+        setAnimating(false);
+      }
+    });
+
+    document.getElementById("listenBtn").addEventListener("click", () => startListening(false));
+    document.getElementById("orbBtn").addEventListener("click", () => startListening(false));
   </script>
 </body>
-      </html>
-  
+</html>
