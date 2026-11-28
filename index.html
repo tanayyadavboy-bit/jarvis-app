@@ -3,511 +3,292 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>J.A.R.V.I.S. — Personal Assistant</title>
+  <title>J.A.R.V.I.S.</title>
   <style>
-    :root {
-      --bg: #07090f;
-      --card: rgba(16, 22, 36, 0.9);
-      --accent: #f59e0b;
-      --accent-2: #38bdf8;
-      --ok: #34d399;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-
-    body {
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #131b2e 0%, var(--bg) 72%);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 20px 16px 44px;
-    }
-
-    .header {
+    html, body {
       width: 100%;
-      max-width: 480px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      letter-spacing: 2px;
-      color: var(--accent);
-    }
-
-    .status {
-      font-size: 0.8rem;
-      color: var(--accent-2);
-      background: rgba(56, 189, 248, 0.14);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .orb-wrap {
-      position: relative;
-      width: 215px;
-      height: 215px;
+      height: 100%;
+      background: radial-gradient(circle at center, #111a2e 0%, #05070c 75%);
+      overflow: hidden;
       display: grid;
       place-items: center;
-      margin: 10px 0 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      user-select: none;
     }
 
-    .ring {
+    .scene {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .ring-outer {
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      border: 2px solid rgba(245, 158, 11, 0.35);
-      box-shadow: 0 0 25px rgba(245, 158, 11, 0.25), inset 0 0 25px rgba(56, 189, 248, 0.2);
-      animation: spinSlow 14s linear infinite;
+      border: 2px solid rgba(245, 158, 11, 0.38);
+      box-shadow: 0 0 30px rgba(245, 158, 11, 0.22), inset 0 0 28px rgba(56, 189, 248, 0.18);
+      animation: spinCW 14s linear infinite;
     }
 
     .ring-inner {
       position: absolute;
-      inset: 18px;
+      inset: 22px;
       border-radius: 50%;
-      border: 1.5px dashed rgba(56, 189, 248, 0.45);
-      animation: spinReverse 9s linear infinite;
+      border: 1.5px dashed rgba(56, 189, 248, 0.48);
+      animation: spinCCW 9s linear infinite;
     }
 
-    .orb {
-      width: 162px;
-      height: 162px;
+    .core {
+      width: 190px;
+      height: 190px;
       border-radius: 50%;
-      background:
-        radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), rgba(245, 158, 11, 0.75) 28%, rgba(56, 189, 248, 0.25) 62%, rgba(10, 15, 28, 0.95) 100%);
-      box-shadow: 0 0 40px rgba(245, 158, 11, 0.45);
+      background: radial-gradient(
+        circle at 35% 30%,
+        rgba(255, 255, 255, 0.9),
+        rgba(245, 158, 11, 0.78) 30%,
+        rgba(56, 189, 248, 0.28) 65%,
+        rgba(8, 12, 22, 0.96) 100%
+      );
+      box-shadow: 0 0 48px rgba(245, 158, 11, 0.45);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
       display: grid;
       place-items: center;
       text-align: center;
-      padding: 12px;
-      cursor: pointer;
-    }
-
-    .orb-label {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #090d16;
-      text-shadow: 0 1px 0 rgba(255,255,255,0.45);
-    }
-
-    .active-pulse .orb {
-      animation: pulseMove 0.75s ease-in-out infinite alternate;
-      box-shadow: 0 0 65px rgba(245, 158, 11, 0.85), 0 0 30px rgba(56, 189, 248, 0.65);
-    }
-
-    .active-pulse .ring {
-      animation: spinSlow 3.5s linear infinite;
-      border-color: rgba(245, 158, 11, 0.8);
-    }
-
-    @keyframes spinSlow { to { transform: rotate(360deg); } }
-    @keyframes spinReverse { to { transform: rotate(-360deg); } }
-    @keyframes pulseMove {
-      0% { transform: scale(0.96); }
-      100% { transform: scale(1.08); }
-    }
-
-    .reply-box {
-      width: 100%;
-      max-width: 480px;
-      background: var(--card);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 16px;
       padding: 14px;
-      margin-bottom: 12px;
-      min-height: 76px;
     }
 
-    .reply-box p { font-size: 0.96rem; line-height: 1.45; }
-    .sub-text { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
-
-    .controls {
-      width: 100%;
-      max-width: 480px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .quick-grid {
-      width: 100%;
-      max-width: 480px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    button {
-      border: none;
-      border-radius: 12px;
-      padding: 11px 10px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .quick-btn {
-      padding: 9px 6px;
-      font-size: 0.78rem;
-      background: rgba(20, 29, 46, 0.95);
-      color: var(--text);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: #090d16;
-    }
-
-    .btn-secondary {
-      background: rgba(30, 41, 59, 0.9);
-      color: var(--text);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-    }
-
-    .btn-wake-on {
-      background: rgba(16, 185, 129, 0.2);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.5);
-    }
-
-    .panel {
-      width: 100%;
-      max-width: 480px;
-      background: var(--card);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 16px;
-      padding: 14px;
-      margin-top: 8px;
-    }
-
-    .panel h3 {
+    .label {
       font-size: 0.92rem;
-      margin-bottom: 8px;
-      color: var(--accent-2);
+      font-weight: 700;
+      color: #070a12;
+      line-height: 1.3;
     }
 
-    textarea, input {
-      width: 100%;
-      background: rgba(9, 13, 22, 0.85);
-      color: var(--text);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 0.88rem;
-      margin-bottom: 8px;
+    .active .core {
+      animation: beat 0.7s ease-in-out infinite alternate;
+      box-shadow: 0 0 70px rgba(245, 158, 11, 0.9), 0 0 35px rgba(56, 189, 248, 0.7);
     }
 
-    .row-flex { display: flex; gap: 8px; }
-    .row-flex input { margin-bottom: 0; flex: 1; }
+    .active .ring-outer {
+      animation: spinCW 3.2s linear infinite;
+      border-color: rgba(245, 158, 11, 0.85);
+    }
+
+    @keyframes spinCW { to { transform: rotate(360deg); } }
+    @keyframes spinCCW { to { transform: rotate(-360deg); } }
+    @keyframes beat {
+      0% { transform: scale(0.96); }
+      100% { transform: scale(1.09); }
+    }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="title">J.A.R.V.I.S.</div>
-    <div class="status" id="statusBadge">Ready</div>
-  </div>
-
-  <div class="orb-wrap" id="orbWrap">
-    <div class="ring"></div>
+  <div class="scene" id="scene">
+    <div class="ring-outer"></div>
     <div class="ring-inner"></div>
-    <div class="orb" id="orbBtn" title="बोलने या शुरू करने के लिए टैप करें">
-      <div class="orb-label" id="orbText">Haan Boss<br/>Tap to Speak</div>
+    <div class="core">
+      <div class="label" id="label">Tap Once<br/>to Start</div>
     </div>
   </div>
 
-  <div class="reply-box">
-    <p id="replyText">Haan Boss! Main taiyar hoon. "Jarvis" bolein ya command dein.</p>
-    <div class="sub-text" id="heardText">Wake Mode band hai — "Jarvis" sunne ke liye Wake Mode ON karein.</div>
-  </div>
-
-  <div class="controls">
-    <button class="btn-primary" id="listenBtn">🎤 Bolkar Command Dein</button>
-    <button class="btn-secondary" id="wakeBtn">👂 Jarvis Wake: OFF</button>
-  </div>
-
-  <div class="quick-grid">
-    <button class="quick-btn" data-cmd="time">🕒 Time</button>
-    <button class="quick-btn" data-cmd="open youtube">▶ YouTube</button>
-    <button class="quick-btn" data-cmd="open instagram">📷 Insta</button>
-    <button class="quick-btn" data-cmd="open whatsapp">💬 WhatsApp</button>
-  </div>
-
-  <div class="row-flex" style="width:100%;max-width:480px;margin-bottom:10px;">
-    <input type="text" id="cmdInput" placeholder="Ya yahan likhkar bhejein (jaise: time, open youtube)..." />
-    <button class="btn-secondary" id="sendCmdBtn">Bhejein</button>
-  </div>
-
-  <div class="panel">
-    <h3>🧠 Jarvis Brain (Yahan apni baatein / rules add ya update karein)</h3>
-    <textarea id="brainBox" rows="4"></textarea>
-    <button class="btn-secondary" id="saveBrainBtn" style="width:100%;">💾 Brain Save Karein</button>
-  </div>
-
   <script>
-    const DEFAULT_BRAIN = `Boss ka naam: Boss.
-Style: Jab "Jarvis" bola jaye to turant "Haan Boss" bolein aur baki jawab polite aur fast dein.
-Quick commands: Time batana, YouTube, Instagram, WhatsApp kholna, ya Brain mein jo likha hai uske hisaab se jawab dena.`;
+    const scene = document.getElementById("scene");
+    const label = document.getElementById("label");
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    const brainBox = document.getElementById("brainBox");
-    const replyText = document.getElementById("replyText");
-    const heardText = document.getElementById("heardText");
-    const statusBadge = document.getElementById("statusBadge");
-    const orbWrap = document.getElementById("orbWrap");
-    const orbText = document.getElementById("orbText");
-    const wakeBtn = document.getElementById("wakeBtn");
+    let active = false;
+    let listening = false;
+    let speaking = false;
+    let awaitingCommand = false;
+    let rec = null;
+    let timer = null;
 
-    brainBox.value = localStorage.getItem("jarvis_brain") || DEFAULT_BRAIN;
-
-    let wakeMode = false;
-    let isSpeaking = false;
-    let isRecognizing = false;
-
-    document.getElementById("saveBrainBtn").addEventListener("click", () => {
-      localStorage.setItem("jarvis_brain", brainBox.value);
-      respond("Haan Boss! Brain update ho gaya hai.");
-    });
-
-    function setAnimating(isOn, label = "") {
-      if (isOn) {
-        orbWrap.classList.add("active-pulse");
-        if (label) orbText.innerHTML = label;
+    function setVisual(isMoving, text) {
+      if (isMoving) {
+        scene.classList.add("active");
       } else {
-        orbWrap.classList.remove("active-pulse");
-        orbText.innerHTML = wakeMode ? "Jarvis On<br/>Say Jarvis" : "Haan Boss<br/>Tap to Speak";
+        scene.classList.remove("active");
       }
+      label.innerHTML = text;
     }
 
-    function speak(text, afterSpeakCallback = null) {
+    function speak(msg, onDone = null) {
       if (!("speechSynthesis" in window)) {
-        if (afterSpeakCallback) afterSpeakCallback();
+        if (onDone) onDone();
         return;
       }
       window.speechSynthesis.cancel();
-      isSpeaking = true;
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "hi-IN";
-      utter.rate = 1.03;
-      utter.onstart = () => {
-        statusBadge.textContent = "Speaking";
-        setAnimating(true, text.includes("Haan Boss") ? "Haan Boss" : "Speaking...");
+      speaking = true;
+      const u = new SpeechSynthesisUtterance(msg);
+      u.lang = "en-IN";
+      u.rate = 1.03;
+      u.onstart = () => {
+        setVisual(true, "Yes Boss");
       };
-      utter.onend = () => {
-        isSpeaking = false;
-        statusBadge.textContent = wakeMode ? "Wake Active" : "Ready";
-        setAnimating(false);
-        if (afterSpeakCallback) afterSpeakCallback();
-        else if (wakeMode) scheduleWakeRestart();
+      u.onend = () => {
+        speaking = false;
+        if (onDone) {
+          onDone();
+        } else if (active) {
+          setVisual(false, "Say Jarvis");
+          scheduleNext(true);
+        }
       };
-      utter.onerror = () => {
-        isSpeaking = false;
-        statusBadge.textContent = wakeMode ? "Wake Active" : "Ready";
-        setAnimating(false);
-        if (wakeMode) scheduleWakeRestart();
+      u.onerror = () => {
+        speaking = false;
+        if (active) {
+          setVisual(false, "Say Jarvis");
+          scheduleNext(true);
+        }
       };
-      window.speechSynthesis.speak(utter);
+      window.speechSynthesis.speak(u);
     }
 
-    function respond(msg, afterSpeakCallback = null) {
-      replyText.textContent = msg;
-      speak(msg, afterSpeakCallback);
-    }
-
-    function getCurrentTimeString() {
-      const now = new Date();
-      return now.toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit" });
-    }
-
-    function runCommand(rawInput) {
-      const text = (rawInput || "").trim();
+    function handleCommand(raw) {
+      const text = (raw || "").trim();
       if (!text) return;
-      heardText.textContent = "Aapne kaha: \"" + text + "\"";
       const lower = text.toLowerCase();
 
       if (lower === "jarvis" || lower === "hey jarvis" || lower === "hello jarvis" || lower === "जार्विस") {
-        respond("Haan Boss! Bataiye kya kaam karna hai?", () => {
-          if (wakeMode) startListening(false);
+        awaitingCommand = true;
+        speak("Yes Boss, kya kaam hai?", () => {
+          setVisual(true, "Listening...");
+          startMic(false);
         });
         return;
       }
 
-      const cleaned = text.replace(/\b(hey|hello|jarvis|जार्विस)\b/gi, "").trim();
-      const targetLower = (cleaned || text).toLowerCase();
+      const afterWake = text.replace(/\b(hey|hello|jarvis|जार्विस)\b/gi, "").trim();
 
-      if (targetLower.includes("time") || targetLower.includes("samay") || targetLower.includes("baj") || targetLower.includes("waqt")) {
-        respond("Haan Boss, abhi " + getCurrentTimeString() + " baj rahe hain.");
+      if ((lower.includes("jarvis") || lower.includes("जार्विस")) && !afterWake) {
+        awaitingCommand = true;
+        speak("Yes Boss, kya kaam hai?", () => {
+          setVisual(true, "Listening...");
+          startMic(false);
+        });
         return;
       }
 
-      if (targetLower.includes("hi") || targetLower.includes("hello") || targetLower.includes("namaste") || targetLower.includes("kaise ho")) {
-        respond("Haan Boss! Main bilkul mast hoon. Bataiye aaj kya kaam karna hai?");
+      const cmd = (afterWake || text).toLowerCase();
+      awaitingCommand = false;
+
+      if (cmd.includes("youtube")) {
+        speak("Yes Boss, opening YouTube.", () => {
+          window.open("https://www.youtube.com", "_blank");
+        });
         return;
       }
 
-      if (targetLower.includes("youtube")) {
-        respond("Haan Boss, YouTube open kar raha hoon.");
-        setTimeout(() => { window.open("https://www.youtube.com", "_blank"); }, 650);
+      if (cmd.includes("instagram") || cmd.includes("insta")) {
+        speak("Yes Boss, opening Instagram.", () => {
+          window.open("https://www.instagram.com", "_blank");
+        });
         return;
       }
 
-      if (targetLower.includes("instagram") || targetLower.includes("insta")) {
-        respond("Haan Boss, Instagram open kar raha hoon.");
-        setTimeout(() => { window.open("https://www.instagram.com", "_blank"); }, 650);
+      if (cmd.includes("whatsapp")) {
+        speak("Yes Boss, opening WhatsApp.", () => {
+          window.open("https://wa.me/", "_blank");
+        });
         return;
       }
 
-      if (targetLower.includes("whatsapp")) {
-        respond("Haan Boss, WhatsApp open kar raha hoon.");
-        setTimeout(() => { window.open("https://wa.me/", "_blank"); }, 650);
+      if (cmd.includes("time") || cmd.includes("samay") || cmd.includes("baj")) {
+        const now = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+        speak("Yes Boss, it is " + now + ".");
         return;
       }
 
-      if (targetLower.includes("google")) {
-        respond("Haan Boss, Google open kar raha hoon.");
-        setTimeout(() => { window.open("https://www.google.com", "_blank"); }, 650);
-        return;
-      }
-
-      if (targetLower.includes("message") || targetLower.includes("msg") || targetLower.includes("bhej")) {
-        const draft = "Yes main aa chuka hoon online";
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(draft).catch(() => {});
-        }
-        respond("Haan Boss, message taiyar aur copy kar diya hai: \"" + draft + "\". Chat kholkar paste kar sakte hain.");
-        return;
-      }
-
-      const brainLines = brainBox.value.split("\n").map(l => l.trim()).filter(Boolean);
-      const matched = brainLines.find(line => {
-        const words = line.toLowerCase().split(/[:,\s]+/).filter(w => w.length > 2);
-        return words.some(w => targetLower.includes(w));
-      });
-
-      if (matched) {
-        respond("Haan Boss, mere brain ke hisaab se: " + matched);
-      } else {
-        respond("Haan Boss, maine sun liya: \"" + (cleaned || text) + "\". Aap chahein to isse Brain mein add kar sakte hain.");
-      }
+      speak("Yes Boss, I heard: " + (afterWake || text));
     }
 
-    document.querySelectorAll(".quick-btn").forEach(btn => {
-      btn.addEventListener("click", () => runCommand(btn.getAttribute("data-cmd")));
-    });
-
-    document.getElementById("sendCmdBtn").addEventListener("click", () => {
-      const inp = document.getElementById("cmdInput");
-      runCommand(inp.value);
-      inp.value = "";
-    });
-
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recInstance = null;
-    let wakeTimer = null;
-
-    function scheduleWakeRestart() {
-      clearTimeout(wakeTimer);
-      if (!wakeMode || isSpeaking || isRecognizing) return;
-      wakeTimer = setTimeout(() => {
-        if (wakeMode && !isSpeaking && !isRecognizing) {
-          startListening(true);
+    function scheduleNext(isWake) {
+      clearTimeout(timer);
+      if (!active || speaking || listening) return;
+      timer = setTimeout(() => {
+        if (active && !speaking && !listening) {
+          startMic(isWake);
         }
-      }, 450);
+      }, 350);
     }
 
-    function startListening(isWakeLoop = false) {
-      if (!SpeechRec) {
-        respond("Haan Boss, is browser mein voice mic support nahi hai, par aap button ya type se chala sakte hain.");
-        return;
-      }
-      if (isSpeaking) return;
+    function startMic(isWake) {
+      if (!SpeechRec || !active || speaking) return;
+      try { if (rec && listening) rec.stop(); } catch (_) {}
 
-      try {
-        if (recInstance && isRecognizing) {
-          recInstance.stop();
-        }
-      } catch (_) {}
+      const r = new SpeechRec();
+      rec = r;
+      r.lang = "hi-IN";
+      r.interimResults = false;
+      r.maxAlternatives = 1;
 
-      const rec = new SpeechRec();
-      recInstance = rec;
-      rec.lang = "hi-IN";
-      rec.interimResults = false;
-      rec.maxAlternatives = 1;
-
-      rec.onstart = () => {
-        isRecognizing = true;
-        statusBadge.textContent = isWakeLoop ? "Listening 'Jarvis'" : "Listening";
-        setAnimating(true, isWakeLoop ? "Say Jarvis" : "Haan Boss<br/>Listening...");
+      r.onstart = () => {
+        listening = true;
+        setVisual(isWake ? false : true, isWake ? "Say Jarvis" : "Listening...");
       };
 
-      rec.onresult = (e) => {
-        const spoken = e.results[0][0].transcript;
-        heardText.textContent = "Aapne kaha: \"" + spoken + "\"";
-        const lower = spoken.toLowerCase();
+      r.onresult = (e) => {
+        const heard = e.results[0][0].transcript;
+        const low = heard.toLowerCase();
 
-        if (isWakeLoop) {
-          if (lower.includes("jarvis") || lower.includes("जार्विस")) {
-            runCommand(spoken);
+        if (isWake && !awaitingCommand) {
+          if (low.includes("jarvis") || low.includes("जार्विस")) {
+            handleCommand(heard);
           }
         } else {
-          runCommand(spoken);
+          handleCommand(heard);
         }
       };
 
-      rec.onerror = () => {
-        isRecognizing = false;
-        statusBadge.textContent = wakeMode ? "Wake Active" : "Ready";
-        setAnimating(false);
-        if (wakeMode) scheduleWakeRestart();
+      r.onerror = () => {
+        listening = false;
+        if (active) scheduleNext(true);
       };
 
-      rec.onend = () => {
-        isRecognizing = false;
-        if (!isSpeaking) {
-          statusBadge.textContent = wakeMode ? "Wake Active" : "Ready";
-          setAnimating(false);
-          if (wakeMode) scheduleWakeRestart();
+      r.onend = () => {
+        listening = false;
+        if (!speaking && active) {
+          if (awaitingCommand) {
+            awaitingCommand = false;
+          }
+          setVisual(false, "Say Jarvis");
+          scheduleNext(true);
         }
       };
 
       try {
-        rec.start();
+        r.start();
       } catch (_) {
-        isRecognizing = false;
-        if (wakeMode) scheduleWakeRestart();
+        listening = false;
+        if (active) scheduleNext(true);
       }
     }
 
-    wakeBtn.addEventListener("click", () => {
-      wakeMode = !wakeMode;
-      clearTimeout(wakeTimer);
-      if (wakeMode) {
-        wakeBtn.textContent = "👂 Jarvis Wake: ON";
-        wakeBtn.classList.add("btn-wake-on");
-        heardText.textContent = "Wake Mode ON — 'Jarvis' bolकर dekhein (browser open rakhein).";
-        respond("Haan Boss, Jarvis wake mode on ho gaya hai.");
+    scene.addEventListener("click", () => {
+      if (!active) {
+        active = true;
+        speak("Yes Boss, kya kaam hai?", () => {
+          setVisual(false, "Say Jarvis");
+          startMic(true);
+        });
       } else {
-        wakeBtn.textContent = "👂 Jarvis Wake: OFF";
-        wakeBtn.classList.remove("btn-wake-on");
-        try { if (recInstance && isRecognizing) recInstance.stop(); } catch (_) {}
-        statusBadge.textContent = "Ready";
-        heardText.textContent = "Wake Mode band kar diya gaya hai.";
-        setAnimating(false);
+        active = false;
+        awaitingCommand = false;
+        clearTimeout(timer);
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+        try { if (rec && listening) rec.stop(); } catch (_) {}
+        listening = false;
+        speaking = false;
+        setVisual(false, "Tap Once<br/>to Start");
       }
     });
-
-    document.getElementById("listenBtn").addEventListener("click", () => startListening(false));
-    document.getElementById("orbBtn").addEventListener("click", () => startListening(false));
   </script>
 </body>
 </html>
