@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="hi-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. — Personal Assistant</title>
+  <style>
+    :root {
+      --bg: #07090f;
+      --card: rgba(16, 22, 36, 0.85);
+      --accent: #f59e0b;
+      --accent-2: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #131b2e 0%, var(--bg) 70%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+    }
+
+    .header {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--accent);
+    }
+
+    .status {
+      font-size: 0.8rem;
+      color: var(--accent-2);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* गोल जार्विस कोर */
+    .orb-wrap {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      display: grid;
+      place-items: center;
+      margin: 12px 0 18px;
+    }
+
+    .ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(245, 158, 11, 0.35);
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.25), inset 0 0 25px rgba(56, 189, 248, 0.2);
+      animation: spinSlow 14s linear infinite;
+    }
+
+    .ring-inner {
+      position: absolute;
+      inset: 18px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(56, 189, 248, 0.45);
+      animation: spinReverse 9s linear infinite;
+    }
+
+    .orb {
+      width: 165px;
+      height: 165px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), rgba(245, 158, 11, 0.75) 28%, rgba(56, 189, 248, 0.25) 62%, rgba(10, 15, 28, 0.95) 100%);
+      box-shadow: 0 0 40px rgba(245, 158, 11, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 12px;
+      cursor: pointer;
+    }
+
+    .orb-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #090d16;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+    }
+
+    .active-pulse .orb {
+      animation: pulseMove 0.75s ease-in-out infinite alternate;
+      box-shadow: 0 0 65px rgba(245, 158, 11, 0.85), 0 0 30px rgba(56, 189, 248, 0.65);
+    }
+
+    .active-pulse .ring {
+      animation: spinSlow 3.5s linear infinite;
+      border-color: rgba(245, 158, 11, 0.8);
+    }
+
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes spinReverse { to { transform: rotate(-360deg); } }
+    @keyframes pulseMove {
+      0% { transform: scale(0.96); }
+      100% { transform: scale(1.08); }
+    }
+
+    .reply-box {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      min-height: 76px;
+    }
+
+    .reply-box p { font-size: 0.96rem; line-height: 1.45; }
+    .sub-text { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+
+    .controls {
+      width: 100%;
+      max-width: 480px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #090d16;
+    }
+
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 8px;
+    }
+
+    .panel h3 {
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      color: var(--accent-2);
+    }
+
+    textarea, input {
+      width: 100%;
+      background: rgba(9, 13, 22, 0.85);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+    }
+
+    .row-flex { display: flex; gap: 8px; }
+    .row-flex input { margin-bottom: 0; flex: 1; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title">J.A.R.V.I.S.</div>
+    <div class="status" id="statusBadge">Ready</div>
+  </div>
+
+  <div class="orb-wrap" id="orbWrap">
+    <div class="ring"></div>
+    <div class="ring-inner"></div>
+    <div class="orb" id="orbBtn" title="बोलने या शुरू करने के लिए टैप करें">
+      <div class="orb-label" id="orbText">Hi Sir<br/>Tap to Speak</div>
+    </div>
+  </div>
+
+  <div class="reply-box">
+    <p id="replyText">Hi Sir! Okay Boss, main taiyar hoon. Bolिये kya karna hai?</p>
+    <div class="sub-text" id="heardText">Aapki awaaz ka intezar...</div>
+  </div>
+
+  <div class="controls">
+    <button class="btn-primary" id="listenBtn">🎤 Bolkar Command Dein</button>
+    <button class="btn-secondary" id="greetBtn">👋 Hi Sir / Okay Boss</button>
+  </div>
+
+  <div class="row-flex" style="width:100%;max-width:480px;margin-bottom:10px;">
+    <input type="text" id="cmdInput" placeholder="Ya yahan likhkar bhejein (jaise: open youtube)..." />
+    <button class="btn-secondary" id="sendCmdBtn">Bhejein</button>
+  </div>
+
+  <!-- जार्विस का ब्रेन (जिसे आप बाद में कभी भी बदल या जोड़ सकते हैं) -->
+  <div class="panel">
+    <h3>🧠 Jarvis Brain (Yahan apni baatein / rules add ya update karein)</h3>
+    <textarea id="brainBox" rows="4"></textarea>
+    <button class="btn-secondary" id="saveBrainBtn" style="width:100%;">💾 Brain Save Karein</button>
+  </div>
+
+  <script>
+    const DEFAULT_BRAIN = `Boss ka naam: Boss / Sir.
+Style: Hamesha "Hi Sir" ya "Okay Boss" ke saath polite aur fast jawab dein.
+Quick commands: YouTube kholna, Instagram kholna, ya Brain mein jo likha hai uske hisaab se jawab dena.`;
+
+    const brainBox = document.getElementById("brainBox");
+    const replyText = document.getElementById("replyText");
+    const heardText = document.getElementById("heardText");
+    const statusBadge = document.getElementById("statusBadge");
+    const orbWrap = document.getElementById("orbWrap");
+    const orbText = document.getElementById("orbText");
+
+    brainBox.value = localStorage.getItem("jarvis_brain") || DEFAULT_BRAIN;
+
+    document.getElementById("saveBrainBtn").addEventListener("click", () => {
+      localStorage.setItem("jarvis_brain", brainBox.value);
+      respond("Okay Boss! Brain update ho gaya hai.");
+    });
+
+    function setAnimating(isOn, label = "") {
+      if (isOn) {
+        orbWrap.classList.add("active-pulse");
+        if (label) orbText.innerHTML = label;
+      } else {
+        orbWrap.classList.remove("active-pulse");
+        orbText.innerHTML = "Hi Sir<br/>Tap to Speak";
+      }
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "hi-IN";
+      utter.rate = 1.02;
+      utter.onstart = () => {
+        statusBadge.textContent = "Speaking";
+        setAnimating(true, "Okay Boss<br/>Speaking...");
+      };
+      utter.onend = () => {
+        statusBadge.textContent = "Ready";
+        setAnimating(false);
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function respond(msg) {
+      replyText.textContent = msg;
+      speak(msg);
+    }
+
+    function runCommand(rawInput) {
+      const text = (rawInput || "").trim();
+      if (!text) return;
+      heardText.textContent = "Aapne kaha: \"" + text + "\"";
+      const lower = text.toLowerCase();
+
+      if (lower.includes("hi") || lower.includes("hello") || lower.includes("namaste") || lower.includes("kaise ho")) {
+        respond("Hi Sir! Main bilkul mast hoon. Okay Boss, bataiye aaj kya kaam karna hai?");
+        return;
+      }
+
+      if (lower.includes("youtube")) {
+        respond("Okay Boss, YouTube open kar raha hoon.");
+        setTimeout(() => { window.open("https://www.youtube.com", "_blank"); }, 600);
+        return;
+      }
+
+      if (lower.includes("instagram") || lower.includes("insta")) {
+        respond("Okay Boss, Instagram open kar raha hoon.");
+        setTimeout(() => { window.open("https://www.instagram.com", "_blank"); }, 600);
+        return;
+      }
+
+      // Brain में लिखी किसी चीज़ से मैच करना
+      const brainLines = brainBox.value.split("\n").map(l => l.trim()).filter(Boolean);
+      const matched = brainLines.find(line => {
+        const key = line.split(":")[0].toLowerCase().trim();
+        return key && lower.includes(key);
+      });
+
+      if (matched) {
+        respond("Okay Boss, mere brain ke hisaab se: " + matched);
+      } else {
+        respond("Okay Boss, maine aapki baat sun li hai: \"" + text + "\". Aap chahein to isse Brain mein add kar sakte hain.");
+      }
+    }
+
+    document.getElementById("greetBtn").addEventListener("click", () => {
+      respond("Hi Sir! Okay Boss, main yahan hoon.");
+    });
+
+    document.getElementById("sendCmdBtn").addEventListener("click", () => {
+      const inp = document.getElementById("cmdInput");
+      runCommand(inp.value);
+      inp.value = "";
+    });
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    function startListening() {
+      if (!SpeechRec) {
+        respond("Hi Sir, is browser mein voice mic support nahi hai, par aap likhkar ya button se chala sakte hain.");
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = "hi-IN";
+      rec.interimResults = false;
+
+      rec.onstart = () => {
+        statusBadge.textContent = "Listening";
+        setAnimating(true, "Hi Sir<br/>Listening...");
+      };
+      rec.onresult = (e) => {
+        const spoken = e.results[0][0].transcript;
+        runCommand(spoken);
+      };
+      rec.onerror = () => {
+        statusBadge.textContent = "Ready";
+        setAnimating(false);
+        respond("Okay Boss, mic mein thodi dikkat aayi, dobara try karein ya type karein.");
+      };
+      rec.onend = () => {
+        if (statusBadge.textContent === "Listening") {
+          statusBadge.textContent = "Ready";
+          setAnimating(false);
+        }
+      };
+      rec.start();
+    }
+
+    document.getElementById("listenBtn").addEventListener("click", startListening);
+    document.getElementById("orbBtn").addEventListener("click", startListening);
+  </script>
+</body>
+      </html>
+  
